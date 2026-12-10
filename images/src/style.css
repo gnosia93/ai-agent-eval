@@ -1,0 +1,51 @@
+/* 다이어그램 공통 스타일 (1408x768 캔버스) — 플랫 인포그래픽 톤 (흰 배경 · 연회색 패널 · 검정 선) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1408px; height: 768px; overflow: hidden; }
+body {
+  font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  color: #111827; background: #fff; position: relative; padding: 26px 36px;
+  -webkit-font-smoothing: antialiased;
+}
+h1 { font-size: 33px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.22; color: #0b0f19; }
+h1 .en { display: block; font-size: 21px; font-weight: 700; color: #374151; letter-spacing: -0.3px; margin-top: 2px; }
+.card {
+  --c: #6b7280; --bg: #eceef1;
+  position: absolute; background: #eceef1; border-radius: 12px; padding: 12px 14px; border: 0;
+}
+.card.fill { background: var(--bg); border: 2px solid var(--c); }
+.card h3 { font-size: 18px; font-weight: 800; line-height: 1.25; color: #0b0f19; letter-spacing: -0.4px; }
+.card h3 .en { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-top: 2px; letter-spacing: -0.1px; }
+.card .ico { float: left; width: 40px; height: 40px; margin: 0 10px 2px 0; }
+.card ul { list-style: none; margin-top: 7px; clear: both; }
+.card li { font-size: 14px; line-height: 1.4; padding-left: 15px; position: relative; margin-top: 3px; color: #111827; }
+.card li::before { content: "•"; position: absolute; left: 1px; top: 0; font-weight: 900; color: #111827; }
+.card li small, .note { font-size: 12.5px; color: #4b5563; }
+.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13px; }
+.lane { position: absolute; border-radius: 16px; background: #f6f7f9; border: 0; }
+.lane > .lane-title { position: absolute; top: 10px; left: 18px; font-size: 16px; font-weight: 800; color: #0b0f19; letter-spacing: -0.3px; }
+.lane.r > .lane-title { left: auto; right: 18px; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 0 7px; border-radius: 6px; margin-right: 5px; vertical-align: 1px; }
+.tag-new { background: #dcfce7; color: #166534; }
+.tag-opt { background: #fff; color: #92400e; border: 1.5px dashed #d97706; }
+.tag-impl { background: #1f2937; color: #fff; }
+.tag-todo { background: #fee2e2; color: #991b1b; }
+.lbl {
+  position: absolute; font-size: 13px; font-weight: 700; color: #111827; background: #fff;
+  padding: 1px 5px; border-radius: 4px; line-height: 1.3; text-align: center; white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+/* 색상 테마 (fill 카드의 테두리·배경, 아이콘 강조색) */
+.blue   { --c:#3b6fd8; --bg:#e3ecfb; }
+.purple { --c:#8b6fd6; --bg:#e9e2f8; }
+.green  { --c:#2f9e6e; --bg:#e2f3ea; }
+.orange { --c:#e8922c; --bg:#fdefd9; }
+.red    { --c:#d94848; --bg:#fbe5e5; }
+.slate  { --c:#6b7280; --bg:#eceef1; }
+.teal   { --c:#1f9e9a; --bg:#dcf1f0; }
+.card.dark { background: #1f2b4d; color: #f8fafc; border: 0; }
+.card.dark h3 { color: #fff; } .card.dark h3 .en { color: #cbd5e1; } .card.dark li, .card.dark li::before { color: #e5e7eb; }
+.legend { position: absolute; font-size: 13px; color: #374151; }
+.legend span { display: inline-flex; align-items: center; margin-right: 16px; }
+.card.center .ico { float: none; display: block; margin: 0 auto 6px; width: 48px; height: 48px; }
+.card.dark .ico { stroke: #e5e7eb; }
+.ico { color: #1f2937; } .card.dark .ico { color: #e5e7eb; }

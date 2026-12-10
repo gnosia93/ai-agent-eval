@@ -1,0 +1,76 @@
+name: AI Agent Evaluation Pipeline (Promptfoo + DeepEval)
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'agent/**'
+      - 'evals/**'
+      - 'requirements.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  evaluate-agent:
+    name: Run Deterministic & LLM Agent Evals
+    runs-on: ubuntu-latest
+    # 실제 Bedrock을 호출하므로 AWS 자격 증명(Secrets)을 등록한 뒤
+    # 저장소 변수 ENABLE_LIVE_EVAL=true 로 활성화합니다 (Settings > Secrets and variables > Actions > Variables).
+    if: vars.ENABLE_LIVE_EVAL == 'true'
+
+    steps:
+      - name: 1. Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 2. Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: 3. Set up Node.js 20 (for Promptfoo)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 4. Install Dependencies
+        run: |
+          pip install -r requirements.txt
+          npm install -g promptfoo@0.127.0
+
+      - name: 5. Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: 6. Run Deterministic Tests First (Fast Fail)
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest evals/deepeval/test_agent_eval.py -k "deterministic" -v
+
+      - name: 7. Run Full DeepEval Suite (Trajectory + Bedrock Judge)
+        env:
+          PYTHONPATH: .
+        run: |
+          deepeval test run evals/deepeval/test_agent_eval.py
+
+      - name: 8. Run Promptfoo OTEL Trajectory & Rubric Eval
+        env:
+          PYTHONPATH: .
+        run: |
+          promptfoo eval -c evals/promptfoo/promptfooconfig.yaml -o promptfoo-results.json --no-cache
+
+      - name: 9. Upload Evaluation Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-eval-reports
+          path: |
+            promptfoo-results.json
+            .deepeval/

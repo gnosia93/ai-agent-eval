@@ -1,0 +1,56 @@
+description: "Supervisor Multi-Agent Evaluation (Delegation Trajectory + LLM Judge)"
+
+tracing:
+  enabled: true
+  otlp:
+    http: {}
+
+providers:
+  - id: "file://provider.py"
+    label: "Bedrock-Claude-Sonnet-5.5-Multi-Agent"
+    config:
+      agent: multi            # provider.py의 RUNNERS 선택
+
+prompts:
+  - "{{query}}"
+
+defaultTest:
+  options:
+    provider: "bedrock:global.anthropic.claude-sonnet-5-5"
+
+tests:
+  - description: "복합 질문: 재무·규정 에이전트 모두 위임하고, 재무 에이전트가 예산 비교 도구까지 실행"
+    vars:
+      query: "2026년 12월 식비가 예산을 초과했는지 확인하고, 식비 증빙 규정도 함께 알려줘."
+    assert:
+      # 위임 도구(ask_*)와 전문 에이전트 내부 도구가 모두 같은 트레이스에 기록됨
+      - type: trajectory:tool-used
+        value:
+          - ask_finance_agent
+          - ask_policy_agent
+          - check_budget_exceeded
+          - get_expense_guideline
+      # 재무 위임이 시작된 뒤에 재무 도구가 실행되어야 함 (중첩 Span의 시작 순서)
+      - type: trajectory:tool-sequence
+        value:
+          steps:
+            - ask_finance_agent
+            - check_budget_exceeded
+      # 위임 루프 방지: 위임 도구 호출 4회 이하
+      - type: trajectory:tool-used
+        value:
+          pattern: "ask_*"
+          min: 2
+          max: 4
+      - type: llm-rubric
+        value: "지출 620,000원이 예산 500,000원을 120,000원 초과했다는 사실과 식비 규정(1인당 1회 3만원 한도, 초과 시 참석자 명단 기재)을 모두 정확히 안내했는가?"
+
+  - description: "단일 영역 질문: 규정 에이전트에게만 위임"
+    vars:
+      query: "교통비 영수증 증빙 기준이 뭐야?"
+    assert:
+      - type: trajectory:tool-used
+        value: ask_policy_agent
+      # 재무 에이전트에 대한 불필요한 위임이 없어야 함
+      - type: not-trajectory:tool-used
+        value: ask_finance_agent

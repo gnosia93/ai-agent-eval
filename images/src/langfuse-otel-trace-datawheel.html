@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="arrows.js"></script>
+<style>.card li{font-size:13.5px}</style></head><body>
+<h1>C11. 프로덕션 OTEL 트레이싱 · 온라인 평가 · 데이터 플라이휠 <span class="en">Production Tracing → Online Eval → Data Flywheel (Langfuse)</span></h1>
+
+<div id="app" data-i="chip" class="card blue fill" style="left:36px;top:160px;width:300px;height:170px">
+  <h3>운영 에이전트<span class="en">LangGraph + Claude Sonnet 5.5</span></h3>
+  <ul><li>OTEL SDK + OpenInference 자동 계측</li><li>Span 속성 <span class="mono">langfuse.user.id</span> · <span class="mono">langfuse.session.id</span></li></ul>
+</div>
+<div id="lf" data-i="spans" class="card purple fill" style="left:420px;top:160px;width:330px;height:170px">
+  <h3>Langfuse<span class="en">OTLP 엔드포인트 /api/public/otel (HTTP 전용)</span></h3>
+  <ul><li>트레이스(Span) 저장 · 세션/사용자별 조회</li><li>지연·토큰·비용 대시보드</li></ul>
+</div>
+<div id="judge" data-i="scale" class="card orange fill" style="left:840px;top:160px;width:300px;height:170px">
+  <h3>온라인 평가 (샘플링)<span class="en">LLM-as-a-Judge · 규칙 검사 · 사용자 피드백</span></h3>
+  <ul><li>트레이스 조회 → 채점</li><li>Bedrock 채점 모델 (Sonnet 5.5)</li></ul>
+</div>
+<div id="score" data-i="gauge" class="card teal" style="left:1180px;top:160px;width:190px;height:170px">
+  <h3>Score API<span class="en">create_score(trace_id, ...)</span></h3>
+  <ul><li>트레이스에 점수 기록</li></ul>
+</div>
+
+<div id="triage" data-i="funnel" class="card red fill" style="left:840px;top:420px;width:300px;height:150px">
+  <h3>저점수 트레이스 선별<span class="en">점수 · 피드백 필터</span></h3>
+  <ul><li>실패 유형 분류 (도구 오선택, 환각, 문맥 유실 …)</li></ul>
+</div>
+<div id="human" data-i="people" class="card slate fill" style="left:420px;top:420px;width:330px;height:150px">
+  <h3>사람 검토 (Human Review)<span class="en">Annotation Queue</span></h3>
+  <ul><li>정답(expected_output)·기대 도구 확정</li><li>PII 제거 후 승인된 것만 편입</li></ul>
+</div>
+<div id="ds" data-i="db" class="card green fill" style="left:36px;top:420px;width:300px;height:150px">
+  <h3>골든 데이터셋 편입<span class="en">create_dataset_item(source_trace_id=...)</span></h3>
+  <ul><li>회귀 테스트 케이스로 축적</li></ul>
+</div>
+
+<div id="ci" data-i="loop" class="card dark" style="left:36px;top:640px;width:1334px;height:90px">
+  <h3>CI 오프라인 평가 (C2~C8) <span class="en">Promptfoo / DeepEval 테스트셋에 반영 → 다음 배포 전 회귀 검증 → 운영 에이전트 개선</span></h3>
+</div>
+
+<script>
+function draw(){
+  connect("app","lf",{label:"OTLP/HTTP<br>Span",ly:-34});
+  connect("lf","judge",{label:"샘플링 조회"});
+  connect("judge","score");
+  connect("score","lf",{from:"top",to:"top",u:28,color:"#0f766e",label:"점수가 트레이스에 연결",lc:"#0f766e"});
+  connect("score","triage",{from:"bottom",to:"right",color:"#b91c1c"});
+  connect("triage","human",{from:"left",to:"right",color:"#b91c1c",label:"후보"});
+  connect("human","ds",{from:"left",to:"right",color:"#047857",label:"승인"});
+  connect("ds","ci",{from:"bottom",to:"top",fo:0,too:-517,color:"#047857"});
+  connect("ci","app",{from:"left",to:"left",u:16,label:"",color:"#1e293b"});
+}
+</script></body></html>

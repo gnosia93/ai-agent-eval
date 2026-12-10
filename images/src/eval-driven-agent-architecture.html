@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="arrows.js"></script>
+<style>.small li{font-size:11px !important}body{padding:0}.lane.r>.lane-title{left:auto;right:16px}.card h3{font-size:17px}.card li{font-size:13px;margin-top:2px}.card{padding:10px 12px}</style></head><body>
+
+<div class="lane" style="left:20px;top:14px;width:1368px;height:200px;background:#eef2f7"><div class="lane-title">GitHub Actions CI/CD</div></div>
+<div id="pr" data-i="git" class="card slate center" style="left:40px;top:62px;width:130px;height:130px;text-align:center;padding-top:18px"><h3>PR / Push<span class="en">트리거</span></h3></div>
+<div id="off" data-i="flask" class="card green fill" style="left:205px;top:50px;width:330px;height:150px">
+  <h3>① 오프라인 테스트 <span class="en">offline-tests.yml · 매 push/PR · 비용 없음</span></h3>
+  <ul><li>pytest — 가짜 LLM · botocore Stubber</li><li>assert 스크립트 · 문서-코드 동기화</li><li>promptfoo validate config</li></ul>
+</div>
+<div id="live" data-i="cloud" class="card blue fill" style="left:570px;top:50px;width:500px;height:150px">
+  <h3>② 라이브 평가 <span class="en">agent-eval.yml · vars.ENABLE_LIVE_EVAL == 'true' · Bedrock 호출</span></h3>
+  <ul><li><b>결정론적:</b> trajectory:tool-sequence/tool-used · trace-span-count · regex · ToolCorrectness</li>
+  <li><b>LLM-as-a-Judge:</b> llm-rubric · Faithfulness · AnswerRelevancy (Bedrock 채점 모델)</li></ul>
+</div>
+<div id="gate" data-i="check" class="card dark" style="left:1105px;top:50px;width:265px;height:150px">
+  <h3>품질 게이트<span class="en" style="color:#cbd5e1">모든 단계 통과 시에만 머지·배포</span></h3><ul style="color:#e2e8f0"><li>promptfoo: 실패 1건 이상 → exit 100</li><li>pytest: 실패 시 종료 코드 1</li><li>결과 아티팩트 업로드</li></ul>
+</div>
+
+<div class="lane r" style="left:20px;top:232px;width:545px;height:522px"><div class="lane-title">Track A · Promptfoo + OTEL 트레이스 (C2, C5~C7)</div></div>
+<div class="lane" style="left:580px;top:232px;width:250px;height:522px;background:#eef2ff"><div class="lane-title">평가 대상 에이전트 (C1)</div></div>
+<div class="lane r" style="left:845px;top:232px;width:543px;height:522px"><div class="lane-title">Track B · DeepEval + pytest 인메모리 (C3, C8)</div></div>
+
+<div id="pfcli" data-i="terminal" class="card slate" style="left:40px;top:275px;width:220px;height:110px">
+  <h3>promptfoo eval<span class="en">promptfooconfig.yaml</span></h3>
+  <ul><li>로컬 OTLP 수신기 기동</li><li>테스트별 traceparent 전달</li></ul>
+</div>
+<div id="prov" data-i="plug" class="card purple fill" style="left:300px;top:275px;width:245px;height:110px">
+  <h3>provider.py<span class="en">call_api() · Python 프로세스</span></h3>
+  <ul><li>부모 Span + LangChainInstrumentor</li><li>output · cost · tokenUsage 반환</li></ul>
+</div>
+<div id="store" data-i="db" class="card teal fill" style="left:300px;top:450px;width:245px;height:110px">
+  <h3>트레이스 저장소<span class="en">Promptfoo (로컬)</span></h3>
+  <ul><li>traceId별 Span 수집</li></ul>
+</div>
+<div id="aA" data-i="target" class="card green" style="left:40px;top:450px;width:220px;height:230px">
+  <h3>Promptfoo assert</h3>
+  <ul style="font-size:12px"><li class="mono" style="font-size:11.5px">trajectory:tool-sequence</li><li class="mono" style="font-size:11.5px">trajectory:tool-used</li><li class="mono" style="font-size:11.5px">trace-span-count</li><li>python (assert_trace.py)</li><li>regex · cost · latency</li><li><b>llm-rubric</b> <span class="note">(Bedrock 채점)</span></li></ul>
+</div>
+
+<div id="agent" data-i="graph" class="card blue" style="left:595px;top:275px;width:220px;height:130px">
+  <h3>LangGraph 에이전트<span class="en">agent/graph.py</span></h3>
+  <ul><li class="mono" style="font-size:12px">run_agent_with_trace()</li><li>agent ↔ tools ReAct 루프</li></ul>
+</div>
+<div id="bedrock" data-i="cloud" class="card orange fill" style="left:595px;top:450px;width:220px;height:110px">
+  <h3>Amazon Bedrock<span class="en">Claude Sonnet 5.5<br>global. 추론 프로파일</span></h3>
+</div>
+<div id="tools" data-i="wrench" class="card orange" style="left:595px;top:595px;width:220px;height:135px">
+  <h3>로컬 도구 <span class="en">agent/tools.py</span></h3>
+  <ul class="mono small"><li>get_monthly_expense</li><li>get_category_budget</li><li>check_budget_exceeded</li><li>filter_expense_by_category</li></ul>
+</div>
+
+<div id="pytest" data-i="flask" class="card slate" style="left:865px;top:275px;width:235px;height:110px">
+  <h3>pytest<span class="en">evals/deepeval/test_*.py</span></h3>
+  <ul><li>에이전트 함수 직접 호출</li><li>OTEL 불필요</li></ul>
+</div>
+<div id="tc" data-i="doc" class="card purple fill" style="left:1135px;top:275px;width:233px;height:110px">
+  <h3>LLMTestCase<span class="en">반환 dict로 구성</span></h3>
+  <ul><li class="mono" style="font-size:12px">tools_called · retrieval_context</li></ul>
+</div>
+<div id="mB" data-i="scale" class="card green" style="left:865px;top:450px;width:503px;height:150px">
+  <h3>DeepEval 지표</h3>
+  <ul><li><b>결정론적:</b> ToolCorrectnessMetric <span class="mono" style="font-size:12px">[INPUT_PARAMETERS]</span> — 이름·인자 코드 비교</li>
+  <li><b>LLM-as-a-Judge:</b> Faithfulness · AnswerRelevancy · GEval</li><li><span class="note">채점 모델: AmazonBedrockModel (Sonnet 5.5, 단가 직접 지정)</span></li></ul>
+</div>
+<div class="card" style="left:865px;top:630px;width:503px;height:100px">
+  <h3>확장 가이드</h3>
+  <ul><li>C9 동적 MCP 도구 로딩 · C12 멀티 에이전트 · C13 프레임워크 없는 Converse 에이전트</li></ul>
+</div>
+
+<script>
+function draw(){
+  connect("pr","off");
+  connect("off","live",{label:"통과 시"});
+  connect("live","gate");
+  connect("live","pfcli",{from:"bottom",to:"top",fo:-150,my:222});
+  connect("live","pytest",{from:"bottom",to:"top",fo:150,my:222});
+  connect("pfcli","prov",{label:"call_api",ly:-14});
+  connect("prov","agent",{fo:-10,too:-20,label:"invoke",ly:-12});
+  connect("prov","store",{from:"bottom",to:"top",color:"#7c3aed",label:"OTLP Span"});
+  connect("store","aA",{from:"left",to:"right",too:-60,color:"#047857",label:"spans",ly:-14});
+  connect("agent","bedrock",{from:"bottom",to:"top",both:true,fo:-40,too:-40});
+  connect("agent","tools",{from:"left",to:"left",fo:40,u:8,both:true,color:"#b45309"});
+  connect("pytest","agent",{from:"left",to:"right",too:-10,both:true,label:"dict",ly:14});
+  connect("pytest","tc");
+  connect("tc","mB",{from:"bottom",to:"top",too:135});
+}
+</script></body></html>

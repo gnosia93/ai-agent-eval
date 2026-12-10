@@ -1,0 +1,118 @@
+{
+  "_comment": "Claude Sonnet 5.5 Converse 세션 녹화 예시. agent.converse_agent.RecordingClient로 실제 응답을 녹화하면 같은 형식으로 저장됩니다.",
+  "query": "2026년 12월 식비 지출 내역과 예산을 비교해서 초과했는지 알려줘.",
+  "responses": [
+    {
+      "output": {
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "reasoningContent": {
+                "reasoningText": {
+                  "text": "",
+                  "signature": "sig-recorded-1"
+                }
+              }
+            },
+            {
+              "toolUse": {
+                "toolUseId": "tooluse_a1",
+                "name": "get_monthly_expense",
+                "input": {
+                  "month": "2026-12",
+                  "category": "식비"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "stopReason": "tool_use",
+      "usage": {
+        "inputTokens": 1180,
+        "outputTokens": 96,
+        "totalTokens": 1276
+      },
+      "metrics": {
+        "latencyMs": 1830
+      }
+    },
+    {
+      "output": {
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "toolUse": {
+                "toolUseId": "tooluse_a2",
+                "name": "get_category_budget",
+                "input": {
+                  "category": "식비"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "stopReason": "tool_use",
+      "usage": {
+        "inputTokens": 1302,
+        "outputTokens": 61,
+        "totalTokens": 1363
+      },
+      "metrics": {
+        "latencyMs": 1120
+      }
+    },
+    {
+      "output": {
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "toolUse": {
+                "toolUseId": "tooluse_a3",
+                "name": "check_budget_exceeded",
+                "input": {
+                  "expense": 620000,
+                  "budget": 500000
+                }
+              }
+            }
+          ]
+        }
+      },
+      "stopReason": "tool_use",
+      "usage": {
+        "inputTokens": 1391,
+        "outputTokens": 74,
+        "totalTokens": 1465
+      },
+      "metrics": {
+        "latencyMs": 1240
+      }
+    },
+    {
+      "output": {
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "text": "2026년 12월 식비 지출은 620,000원으로, 월 예산 500,000원을 120,000원 초과했습니다."
+            }
+          ]
+        }
+      },
+      "stopReason": "end_turn",
+      "usage": {
+        "inputTokens": 1497,
+        "outputTokens": 58,
+        "totalTokens": 1555
+      },
+      "metrics": {
+        "latencyMs": 1410
+      }
+    }
+  ]
+}

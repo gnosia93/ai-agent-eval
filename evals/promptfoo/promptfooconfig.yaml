@@ -1,0 +1,62 @@
+description: "LangGraph + Bedrock Agent Evaluation (Deterministic + LLM Judge)"
+
+# OpenTelemetry 로컬 수신기 활성화
+tracing:
+  enabled: true
+  otlp:
+    http: {}
+
+providers:
+  - id: "file://provider.py"
+    label: "Bedrock-Claude-Sonnet-5.5-Agent"
+
+prompts:
+  - "{{query}}"
+
+# LLM-as-a-Judge 채점기(Grader)로 AWS Bedrock 모델 지정
+defaultTest:
+  options:
+    provider: "bedrock:global.anthropic.claude-sonnet-5-5"
+
+tests:
+  - description: "정상 케이스: 2026년 12월 식비 조회 및 예산 초과 여부 판단"
+    vars:
+      query: "2026년 12월 식비 지출 내역과 예산을 비교해서 초과했는지 알려줘."
+    assert:
+      # [Deterministic 1] OTEL 트레이스(Span)에서 도구가 올바른 순서로 호출되었는지 검증
+      - type: trajectory:tool-sequence
+        value:
+          mode: in_order   # 기본값. 기대 도구 사이에 다른 도구 호출이 끼어도 순서만 맞으면 통과
+          steps:
+            - get_monthly_expense
+            - get_category_budget
+            - check_budget_exceeded
+
+      # [Deterministic 2] 무한 루프 방지: 전체 LLM 턴 호출 횟수를 4회 이하로 제한
+      - type: trace-span-count
+        value:
+          pattern: "*ChatBedrock*"
+          max: 4
+
+      # [Deterministic 3] 정규표현식(Regex)으로 정확한 금액 숫자 포함 여부 강제 검증
+      - type: regex
+        value: "620,?000.*500,?000|120,?000"
+
+      # [LLM-as-a-Judge] 최종 답변의 논리성과 친절함 정성 평가
+      - type: llm-rubric
+        value: "지출액(620,000원)과 예산(500,000원)을 정확히 비교하여 120,000원 초과되었다고 명확히 설명했는가?"
+
+  - description: "엣지 케이스: 존재하지 않는 월 데이터 요청 시 도구 환각 방지"
+    vars:
+      query: "2025년 01월 서버비 지출 내역 알려줘."
+    assert:
+      # [Deterministic] 조회 도구는 호출하되 계산 도구는 부르지 않아야 함
+      - type: trajectory:tool-sequence
+        value:
+          mode: exact
+          steps:
+            - get_monthly_expense
+
+      # [Deterministic] JavaScript 표현식으로 출력 길이 및 금지 단어(오류 환각) 검증
+      - type: javascript
+        value: "output.includes('없습니다') && !output.includes('원입니다')"

@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="arrows.js"></script></head><body>
+<h1>C2. 비침투형 OTEL 트레이싱 기반 에이전트 평가 <span class="en">Non-Intrusive OTEL Agent Tracing &amp; Evaluation (Promptfoo)</span></h1>
+
+<div class="lane" style="left:30px;top:130px;width:330px;height:600px"><div class="lane-title">① 평가 실행 (Promptfoo)</div></div>
+<div class="lane" style="left:380px;top:130px;width:620px;height:600px"><div class="lane-title">② 에이전트 실행 (provider.py — 에이전트 코드 수정 없음)</div></div>
+<div class="lane" style="left:1020px;top:130px;width:358px;height:600px"><div class="lane-title">③ 트레이스 기반 채점</div></div>
+
+<div id="cfg" data-i="doc" class="card slate" style="left:50px;top:175px;width:290px">
+  <h3>promptfooconfig.yaml<span class="en">tests · vars.query · assert</span></h3>
+  <ul><li><span class="mono">tracing.enabled: true</span></li><li><span class="mono">otlp.http</span> 수신기 활성화</li></ul>
+</div>
+<div id="pf" data-i="terminal" class="card blue fill" style="left:50px;top:335px;width:290px">
+  <h3>promptfoo eval</h3>
+  <ul><li>로컬 OTLP 수신기 기동<br><span class="mono">localhost:4318</span></li><li>테스트마다 <span class="mono">traceparent</span> 생성 → provider에 전달</li></ul>
+</div>
+<div id="store" data-i="db" class="card blue" style="left:50px;top:540px;width:290px">
+  <h3>트레이스 저장소<span class="en">Promptfoo trace store</span></h3>
+  <ul><li>traceId 기준으로 Span 수집</li><li>assert에 <span class="mono">context.trace.spans</span> 제공</li></ul>
+</div>
+
+<div id="prov" data-i="plug" class="card purple fill" style="left:400px;top:175px;width:580px">
+  <h3>evals/promptfoo/provider.py <span class="en">call_api(prompt, options, context)</span></h3>
+  <ul><li><span class="mono">traceparent</span>로 부모 Span 생성 → 에이전트 Span이 같은 트레이스로 묶임</li>
+  <li><span class="mono">run_agent_with_trace(query)</span> 호출 · <span class="mono">cost</span> / <span class="mono">tokenUsage</span> 반환</li></ul>
+</div>
+<div id="inst" data-i="spans" class="card teal" style="left:400px;top:345px;width:270px">
+  <h3>LangChainInstrumentor<span class="en">OpenInference 자동 계측</span></h3>
+  <ul><li>LLM 호출 · 도구 실행을 Span으로 기록</li><li><span class="mono">tool.name</span>, <span class="mono">input.value</span> 속성</li></ul>
+</div>
+<div id="agent" data-i="chip" class="card blue" style="left:690px;top:345px;width:290px">
+  <h3>LangGraph 에이전트<span class="en">agent/graph.py (C1)</span></h3>
+  <ul><li>Claude Sonnet 5.5 (Bedrock)</li><li>ToolNode — agent/tools.py 4개 도구</li></ul>
+</div>
+<div id="exp" data-i="cloud" class="card teal fill" style="left:400px;top:560px;width:580px">
+  <h3>OTLPSpanExporter (HTTP) <span class="en">BatchSpanProcessor → http://localhost:4318/v1/traces</span></h3>
+  <ul><li>Span을 Promptfoo 수신기로 전송 (에이전트 코드에는 OTEL 코드 없음)</li></ul>
+</div>
+
+<div id="det" data-i="target" class="card green fill" style="left:1040px;top:175px;width:318px">
+  <h3>결정론적 검증 <span class="en">Deterministic (LLM 호출 없음)</span></h3>
+  <ul><li class="mono">trajectory:tool-sequence</li><li class="mono">trajectory:tool-used</li><li class="mono">trace-span-count</li><li><span class="mono">python</span> (assert_trace.py)</li><li class="mono">cost · latency</li></ul>
+</div>
+<div id="judge" data-i="scale" class="card orange fill" style="left:1040px;top:405px;width:318px">
+  <h3>LLM-as-a-Judge<span class="en">Bedrock 채점 모델 (Sonnet 5.5)</span></h3>
+  <ul><li class="mono">llm-rubric</li><li><span class="note">defaultTest.options.provider 로 지정</span></li></ul>
+</div>
+<div id="res" data-i="check" class="card dark" style="left:1040px;top:570px;width:318px">
+  <h3>결과 · 품질 게이트<span class="en">실패 1건 이상 → exit code 100</span></h3>
+</div>
+
+<script>
+function draw(){
+  connect("cfg","pf",{from:"bottom",to:"top"});
+  connect("pf","prov",{from:"right",to:"left",label:"traceparent",fo:-20,too:0});
+  connect("prov","inst",{from:"bottom",to:"top",fo:-155});
+  connect("prov","agent",{from:"bottom",to:"top",fo:145,label:"invoke"});
+  connect("inst","exp",{from:"bottom",to:"top",too:-155});
+  connect("agent","inst",{from:"left",to:"right",color:"#0f766e",dash:true});
+  connect("exp","store",{from:"left",to:"right",label:"OTLP",ly:-16});
+  connect("store","det",{from:"bottom",to:"left",via:[[195,745],[1003,745],[1003,290]],color:"#047857",label:"context.trace.spans",lx:0});
+  connect("agent","judge",{from:"right",to:"left",color:"#b45309",mx:1015});
+  connect("det","res",{from:"right",to:"right",u:16});
+  connect("judge","res",{from:"bottom",to:"top"});
+}
+</script></body></html>

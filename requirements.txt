@@ -1,0 +1,17 @@
+# 검증된 버전 고정 (2026-12 기준, Python 3.12). 업그레이드 시 `pytest tests/`로 먼저 확인하세요.
+langgraph==1.3.1
+langchain-core==1.9.3
+langchain-aws==1.10.2          # Claude Sonnet 5.5 강제 tool_choice 미지원 자동 처리 포함
+boto3==1.43.117           # aiobotocore 3.10.0과 호환되는 botocore 1.43.x 계열
+aiobotocore==3.10.0            # DeepEval AmazonBedrockModel 필수 의존성
+opentelemetry-api==1.46.1
+opentelemetry-sdk==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.1
+openinference-instrumentation-langchain==0.1.92
+deepeval==4.3.7
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pyyaml==6.0.4
+# C9 동적 MCP 예제용
+langchain-mcp-adapters==0.3.2
+mcp==1.30.0

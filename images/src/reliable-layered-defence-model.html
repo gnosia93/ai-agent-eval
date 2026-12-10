@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="arrows.js"></script>
+<style>
+body{padding-top:24px}
+h1{text-align:center;font-size:36px;position:relative;z-index:2} h1 .en{font-size:24px}
+.layer{position:absolute;top:130px;width:390px;height:440px;border-radius:14px;border:2px solid;overflow:hidden;z-index:1}
+.shield{position:absolute;top:150px;width:460px;height:560px;z-index:0}
+.layer .hd{color:#fff;text-align:center;padding:12px 8px}
+.layer .hd b{display:block;font-size:22px} .layer .hd span{font-size:14.5px;opacity:.9}
+.layer .goal{text-align:center;font-weight:800;font-size:16.5px;margin:12px 0 4px} .layer .goal span{display:block;font-weight:500;font-size:13px;color:#6b7280}
+.item{margin:12px 16px;border:1.5px solid #c3cad6;border-radius:10px;padding:9px 12px 9px 58px;background:#fff;position:relative;min-height:58px}
+.item .ico{position:absolute;left:12px;top:10px;width:34px;height:34px;color:#1f2937}
+.item b{font-size:17px;display:block} .item span{font-size:13.5px;color:#4b5563}
+.item .ch{float:right;font-size:11.5px;font-weight:700;color:#475569;background:#e2e8f0;border-radius:999px;padding:1px 7px}
+</style></head><body>
+<svg class="shield" style="left:5px" viewBox="0 0 24 30" preserveAspectRatio="none"><path d="M0.5 0.5H23.5V14C23.5 22 17.5 27 12 29.6 6.5 27 0.5 22 0.5 14Z" fill="#e4e9f0"/></svg>
+<svg class="shield" style="left:474px" viewBox="0 0 24 30" preserveAspectRatio="none"><path d="M0.5 0.5H23.5V14C23.5 22 17.5 27 12 29.6 6.5 27 0.5 22 0.5 14Z" fill="#e4e9f0"/></svg>
+<svg class="shield" style="left:943px" viewBox="0 0 24 30" preserveAspectRatio="none"><path d="M0.5 0.5H23.5V14C23.5 22 17.5 27 12 29.6 6.5 27 0.5 22 0.5 14Z" fill="#e4e9f0"/></svg>
+<h1>신뢰할 수 있는 에이전트의 3겹 방어선 <span class="en">3 Layers of Defense for Reliable AI Agents</span></h1>
+
+<div id="l1" class="layer" style="left:40px;border-color:#3b6fd8;background:#eef3fc"><div class="hd" style="background:#3b6fd8"><b>1. 사전 예방</b><span>Prevention by Design</span></div>
+  <div class="goal">구조적 오동작 차단<span>설계·구현 단계</span></div>
+  <div class="item" data-ic="loop"><i class="ch">C10</i><b>워크플로 고정</b><span>결정론적 라우팅 · 단계 상한(재시도 제한)</span></div>
+  <div class="item" data-ic="doc"><i class="ch">C10</i><b>스키마 강제</b><span>Pydantic / 도구 입력 스키마 검증</span></div>
+  <div class="item" data-ic="lock"><i class="ch">C9</i><b>방어적 도구·MCP 설계</b><span>명확한 도구 설명 · 최소 권한 · 오류 반환</span></div>
+  <div class="item" data-ic="gear"><i class="ch">C1·C10</i><b>계산은 코드(도구)로</b><span>초과 여부 등 수치 판단을 LLM에 맡기지 않음</span></div>
+</div>
+
+<div id="l2" class="layer" style="left:509px;border-color:#5b55c9;background:#efeefb"><div class="hd" style="background:#5b55c9"><b>2. 배포 전 검증</b><span>CI/CD Agent Eval</span></div>
+  <div class="goal">회귀 테스트 품질 게이트<span>Pre-Deployment Gate</span></div>
+  <div class="item" data-ic="spans"><i class="ch">C2·C5~C7</i><b>Promptfoo</b><span>OTEL 트레이스 궤적 · 비용/지연 · 레드팀</span></div>
+  <div class="item" data-ic="target"><i class="ch">C3·C8</i><b>DeepEval</b><span>도구 정확도(결정론) + LLM Judge 지표</span></div>
+  <div class="item" data-ic="flask"><i class="ch">C4·C13</i><b>오프라인 단위 테스트 · 게이트</b><span>가짜 LLM·Stubber로 매 PR 무비용 검증</span></div>
+  <div class="item" data-ic="people"><i class="ch">C6·C12</i><b>멀티턴 · 멀티 에이전트</b><span>문맥 유지 · 위임 순서/횟수 검증</span></div>
+</div>
+
+<div id="l3" class="layer" style="left:978px;border-color:#2b8a7e;background:#e9f5f3"><div class="hd" style="background:#2b8a7e"><b>3. 실시간 통제</b><span>Runtime Guardrails &amp; Monitoring</span></div>
+  <div class="goal">운영 중 이탈 차단·관측<span>Production Runtime</span></div>
+  <div class="item" data-ic="shield-blue"><i class="ch">C10</i><b>런타임 가드레일</b><span>입력 차단 · 도구 실행 전 훅(RBAC) · PII 마스킹</span></div>
+  <div class="item" data-ic="people"><i class="ch">C10</i><b>사람 승인 (HITL)</b><span>고위험 도구 실행 전 승인 요청</span></div>
+  <div class="item" data-ic="gauge"><i class="ch">C11</i><b>트레이싱 · 온라인 평가</b><span>Langfuse 트레이스 + 샘플링 채점 · 이상 탐지</span></div>
+  <div class="item" data-ic="funnel"><i class="ch">C12·C13</i><b>실행 상한</b><span>max_turns · 위임 횟수 상한으로 루프·비용 폭주 차단</span></div>
+</div>
+
+<div id="flow" class="card slate fill" style="left:40px;top:665px;width:1328px;height:48px;padding:10px;text-align:center;font-size:17px;font-weight:700">
+설계·구현 (Design) &nbsp;→&nbsp; 검증·배포 (CI/CD) &nbsp;→&nbsp; 운영·실행 (Runtime) &nbsp;→&nbsp; 실패 사례를 다시 테스트셋으로 (Feedback)
+</div>
+<script>
+function draw(){
+  document.querySelectorAll(".item[data-ic]").forEach(e => e.insertAdjacentHTML("afterbegin", icon(e.dataset.ic)));
+  connect("l1","l2",{label:"코드/에이전트<br>빌드",ly:-36,nobg:true});
+  connect("l2","l3",{label:"검증된<br>릴리스",ly:-36,nobg:true});
+  connect("l3","l2",{from:"bottom",to:"bottom",u:22,color:"#0f766e",dash:true,label:"C11 데이터 플라이휠: 운영 실패 트레이스 → 사람 검토 → 골든 데이터셋 → CI 회귀 테스트",lc:"#0f766e"});
+}
+</script></body></html>

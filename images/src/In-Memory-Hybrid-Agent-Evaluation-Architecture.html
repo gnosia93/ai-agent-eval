@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><script src="arrows.js"></script></head><body>
+<h1>C3. 인메모리 하이브리드 에이전트 평가 <span class="en">In-Memory Hybrid Agent Evaluation (DeepEval + Pytest) — OTEL 불필요</span></h1>
+
+<div class="lane" style="left:30px;top:130px;width:560px;height:600px"><div class="lane-title">① 에이전트 실행 (같은 프로세스, 인메모리)</div></div>
+<div class="lane" style="left:610px;top:130px;width:768px;height:600px"><div class="lane-title">② DeepEval 채점</div></div>
+
+<div id="pytest" data-i="flask" class="card slate fill" style="left:50px;top:175px;width:520px">
+  <h3>pytest <span class="en">evals/deepeval/test_agent_eval.py</span></h3>
+  <ul><li><span class="mono">run_agent_with_trace(query)</span> 직접 호출 (Python 함수)</li></ul>
+</div>
+<div id="agent" data-i="chip" class="card blue" style="left:50px;top:320px;width:200px;height:200px">
+  <h3>agent 노드<span class="en">Claude Sonnet 5.5 (Bedrock)</span></h3>
+  <ul><li>도구 호출 결정</li><li>최종 답변 생성</li></ul>
+</div>
+<div id="tools" data-i="wrench" class="card orange" style="left:320px;top:320px;width:250px;height:200px">
+  <h3>tools 노드 (ToolNode)<span class="en">로컬 도구 agent/tools.py</span></h3>
+  <ul class="mono" style="font-size:12.5px"><li>get_monthly_expense</li><li>get_category_budget</li><li>check_budget_exceeded</li><li>filter_expense_by_category</li></ul>
+</div>
+<div id="res" data-i="stack" class="card purple fill" style="left:50px;top:560px;width:520px">
+  <h3>반환 dict (메시지 이력에서 추출)</h3>
+  <ul class="mono"><li>output · tool_calls[name, args]</li><li>retrieval_context (ToolMessage 내용) · usage</li></ul>
+</div>
+
+<div id="tc" data-i="doc" class="card purple" style="left:630px;top:175px;width:300px;height:165px">
+  <h3>LLMTestCase</h3>
+  <ul><li class="mono">input / actual_output</li><li class="mono">tools_called</li><li class="mono">expected_tools</li><li class="mono">retrieval_context</li></ul>
+</div>
+<div id="det" data-i="target" class="card green fill" style="left:960px;top:175px;width:398px;height:165px">
+  <h3>결정론적 검증 <span class="en">코드 비교 · LLM 호출 없음</span></h3>
+  <ul><li><b>ToolCorrectnessMetric</b><br><span class="mono">evaluation_params=[INPUT_PARAMETERS]</span><br><span class="note">도구 이름 + 인자 비교 (지정 안 하면 이름만 비교)</span></li>
+  <li><span class="note">※ model 인자는 필수 (판정 자체는 결정론적)</span></li></ul>
+</div>
+<div id="judge" data-i="scale" class="card orange fill" style="left:960px;top:400px;width:398px">
+  <h3>LLM-as-a-Judge <span class="en">AmazonBedrockModel (Sonnet 5.5, 단가 직접 지정)</span></h3>
+  <ul><li><b>FaithfulnessMetric</b> — retrieval_context 근거 여부</li><li><b>AnswerRelevancyMetric</b> · <b>GEval</b></li></ul>
+</div>
+<div id="gate" class="card dark" style="left:630px;top:600px;width:728px">
+  <h3>assert_test(test_case, metrics) → pytest 통과 / 실패 <span class="en">CI에서는 pytest 종료 코드로 품질 게이트</span></h3>
+</div>
+
+<script>
+function draw(){
+  connect("pytest","agent",{from:"bottom",to:"top",fo:-160});
+  connect("agent","tools",{fo:-25,too:-25,label:"tool_calls",ly:-14});
+  connect("tools","agent",{from:"left",to:"right",fo:25,too:25,label:"ToolMessage",ly:16});
+  connect("agent","res",{from:"bottom",to:"top",too:-160,label:"최종 상태",lx:40});
+  connect("res","tc",{from:"right",to:"left",mx:600});
+  connect("tc","det",{fo:-60,too:-60});
+  connect("tc","judge",{from:"bottom",to:"left",color:"#b45309"});
+  connect("det","gate",{from:"right",to:"right",u:12});
+  connect("judge","gate",{from:"bottom",to:"top",too:165});
+}
+</script></body></html>
